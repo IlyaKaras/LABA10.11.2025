@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>{{ message }}</h1>
+        {% if avatar_filename %}
+            <img src="{{ url_for('avatar', filename=avatar_filename.split('/')[-1]) }}" class="avatar">
+        {% endif %}
+        <p><a href="{{ url_for('login') }}">Выйти</a></p>
+    </div>
+</body>
+</html>
