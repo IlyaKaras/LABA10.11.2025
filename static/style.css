@@ -18,7 +18,7 @@ body {
     box-shadow: 0 0 15px rgba(0,0,0,0.5);
 }
 
-h2 {
+h2, h1 {
     text-align: center;
     margin-bottom: 20px;
     color: #f0f0f0;
@@ -69,4 +69,18 @@ img.avatar {
     border-radius: 50%;
     max-width: 150px;
     box-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+.flash {
+    background-color: #ff4444;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.version {
+    text-align: center;
+    font-size: 12px;
+    color: #ccc;
 }

@@ -3,15 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <title>Главная</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        let logoutTimer;
+
+        function resetTimer() {
+            clearTimeout(logoutTimer);
+            logoutTimer = setTimeout(() => {
+                fetch('/logout', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    window.location.href = '/';
+                })
+                .catch(() => {
+                    alert("Ошибка при автоматическом выходе.");
+                    window.location.href = '/';
+                });
+            }, 10 * 30 * 1000); 
+        }
+
+        ['click', 'mousemove', 'keydown', 'scroll'].forEach(evt =>
+            document.addEventListener(evt, resetTimer)
+        );
+
+        window.onload = resetTimer;
+    </script>
 </head>
 <body>
     <div class="container">
         <h1>{{ message }}</h1>
+
         {% if avatar_filename %}
-            <img src="{{ url_for('avatar', filename=avatar_filename.split('/')[-1]) }}" class="avatar">
+            <img src="/{{ avatar_filename }}" class="avatar">
         {% endif %}
-        <p><a href="{{ url_for('login') }}">Выйти</a></p>
+
+        <form method="POST" action="/logout">
+            <button type="submit">Выйти</button>
+        </form>
+
+        {% if is_admin %}
+            <p><a href="/register">➕ Добавить нового пользователя</a></p>
+        {% endif %}
+
+        <p class="version">Версия приложения: {{ version }}</p>
     </div>
 </body>
 </html>
