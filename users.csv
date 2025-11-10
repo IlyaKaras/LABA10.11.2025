@@ -1,2 +1,3 @@
 user,password,avatar,role
 admin,$2b$12$5iqUftucbLIoxWJMt3IRTOHN5n0DsX4ldARhG4h4DQLEXR6ji3Zsi,,admin
+testuser,$2b$12$W.wZUE39adBfkxgbr7Nyo.z9NmiamSZcqRDNazqV7FMVHNH8i0kx.,avatars/testuser_avatar.jpg,user

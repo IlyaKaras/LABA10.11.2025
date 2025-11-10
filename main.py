@@ -7,6 +7,7 @@ from passlib.hash import bcrypt
 import csv, os, uuid
 from datetime import datetime
 from starlette.middleware import Middleware
+from fastapi.responses import JSONResponse
 
 APP_VERSION = "1.0.0"
 AVATAR_FOLDER = 'sources/avatars'
@@ -80,8 +81,8 @@ async def login(request: Request, username: str = Form(...), password: str = For
 
 @app.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request):
-    username = request.session.get("username")
-    if not username or username != "admin":
+    role = request.session.get("role")
+    if role != "admin":
         return templates.TemplateResponse("register_blocked.html", {"request": request, "version": APP_VERSION})
     return templates.TemplateResponse("register.html", {"request": request, "version": APP_VERSION})
 
@@ -99,8 +100,8 @@ async def register(request: Request, username: str = Form(...), password: str = 
         relative_path = f"avatars/{filename}"
         if register_user(username, password, relative_path):
             return RedirectResponse(f"/register/{username}", status_code=302)
-        return HTMLResponse("Пользователь уже существует")
-    return HTMLResponse("Ошибка загрузки аватара")
+        return HTMLResponse("Пользователь уже существует", status_code=400)
+    return HTMLResponse("Ошибка загрузки аватара", status_code=400)
 
 @app.get("/register/{username}", response_class=HTMLResponse)
 async def register_success(request: Request, username: str):
@@ -126,16 +127,22 @@ async def main_page(request: Request, username: str):
     })
 
 @app.post("/logout")
+@app.get("/logout")
 async def logout(request: Request):
     username = request.session.get("username")
     request.session.clear()
     active_sessions.pop(username, None)
-    log_action(username, "автоматический выход")
+
+    action_type = "автоматический выход" if request.query_params.get("auto") == "true" else "ручной выход"
+    log_action(username, action_type)
+
+    if request.query_params.get("auto") == "true":
+        return JSONResponse({"message": "Вы были автоматически выведены из системы."})
+
     response = RedirectResponse("/login", status_code=302)
     response.delete_cookie("logged_in")
     return response
 
-# Инициализация файлов
 if not os.path.exists(AVATAR_FOLDER):
     os.makedirs(AVATAR_FOLDER)
 if not os.path.exists("users.csv"):

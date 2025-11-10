@@ -10,20 +10,8 @@
         function resetTimer() {
             clearTimeout(logoutTimer);
             logoutTimer = setTimeout(() => {
-                fetch('/logout', {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json' }
-                })
-                .then(res => res.json())
-                .then(data => {
-                    alert(data.message);
-                    window.location.href = '/';
-                })
-                .catch(() => {
-                    alert("Ошибка при автоматическом выходе.");
-                    window.location.href = '/';
-                });
-            }, 10 * 30 * 1000); 
+                window.location.href = '/logout?auto=true';
+            }, 10 * 30 * 1000); // 5 минут
         }
 
         ['click', 'mousemove', 'keydown', 'scroll'].forEach(evt =>
